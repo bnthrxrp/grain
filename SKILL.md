@@ -1,7 +1,7 @@
 ---
 name: data-modeling
 description: Use when designing, reviewing or fixing an analytical data model — fact and dimension design, declaring grain, star vs snowflake vs one-big-table, bridges for many-to-many, periodic or accumulating snapshots, slowly changing dimensions, role-playing dates, dbt staging/intermediate/mart layers, metric catalogs, data-quality tests, source-to-target mapping, naming conventions, or Power BI semantic-model structure. Also use on symptoms such as totals doubling after a join, wrong subtotals, mixed-grain tables, many-to-many warnings, actuals vs targets at different grains, "what is the grain of this table" or "measure or calculated column". Not for writing production DAX or Power Query M, and not for choosing chart types.
-license: Proprietary - internal use
+license: MIT
 metadata:
   version: "2.0.0"
   owner: analytics-engineering

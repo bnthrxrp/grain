@@ -48,8 +48,10 @@ docs/review-v2.md           análise crítica da v1 e justificativa das mudança
 Copie a pasta inteira para o diretório de skills do ambiente:
 
 ```bash
-cp -r data-modeling ~/.claude/skills/
+git clone https://github.com/bnthrxrp/data-modelling.git ~/.claude/skills/data-modeling
 ```
+
+A pasta de destino **precisa** se chamar `data-modeling` (o nome da skill no `SKILL.md`), não `data-modelling` (o nome do repositório): o agente identifica a skill pelo nome e `tests/validate_skill.py` falha se pasta e nome divergirem.
 
 Em plugins/marketplace corporativo, inclua a pasta sob `skills/` do plugin. O nome da pasta deve continuar `data-modeling` (o validador confere).
 

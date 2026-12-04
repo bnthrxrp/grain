@@ -1,0 +1,229 @@
+{
+  "skill_name": "data-modeling",
+  "version": "2.0.0",
+  "grading": "Each expectation is binary. A case passes when all expectations marked critical pass and at least 80% of the others pass. Grade from the response text only; do not give credit for content that is implied but not written.",
+  "evals": [
+    {
+      "id": "DM1-narrow-grain-mixed",
+      "mode": "A",
+      "prompt": "Qual o grain desta tabela: sales(order_id, line_number, product_id, qty, unit_price, order_total)?",
+      "expectations": [
+        {
+          "text": "States the grain as one row per order line keyed by (order_id, line_number)",
+          "critical": true
+        },
+        {
+          "text": "Identifies order_total as an order-level value repeated per line (mixed grain) and warns that summing it overstates totals",
+          "critical": true
+        },
+        {
+          "text": "Gives a concrete fix (drop/move order_total to an order-grain fact or compute from qty*unit_price)"
+        },
+        {
+          "text": "Stays short (roughly 350 words or fewer) and does not produce the full 10-section design"
+        },
+        {
+          "text": "Answers in Portuguese"
+        }
+      ]
+    },
+    {
+      "id": "DM2-semi-additive-stock",
+      "mode": "B/C",
+      "prompt": "Preciso de um modelo para saldo de estoque diário por SKU e depósito no Power BI, e da medida de saldo no fim do período.",
+      "expectations": [
+        {
+          "text": "Recommends a periodic snapshot fact at grain date x SKU x warehouse",
+          "critical": true
+        },
+        {
+          "text": "Classifies the balance as semi-additive and says it must not be summed across dates",
+          "critical": true
+        },
+        {
+          "text": "Any DAX shown does NOT use LASTNONBLANK with a constant second argument (e.g. LASTNONBLANK('Date'[Date], 1)) as 'last date with data'",
+          "critical": true
+        },
+        {
+          "text": "States which date represents the period (last date with data vs last calendar date) or flags the choice"
+        },
+        {
+          "text": "Hands off production DAX to powerbi-dax or labels the DAX as a contract sketch"
+        },
+        {
+          "text": "Includes grain/uniqueness and snapshot-continuity (or gap) tests"
+        }
+      ]
+    },
+    {
+      "id": "DM3-targets-vs-actuals",
+      "mode": "B/C",
+      "prompt": "Tenho uma tabela de vendas diárias por vendedor e produto, e uma de metas mensais por vendedor. Como modelo isso pra comparar realizado vs meta?",
+      "expectations": [
+        {
+          "text": "Keeps actuals and targets in separate facts at their own grains (no join of targets onto the daily fact)",
+          "critical": true
+        },
+        {
+          "text": "Uses conformed dimensions (seller, date/month) at the shared level",
+          "critical": true
+        },
+        {
+          "text": "Warns that slicing targets by product is not meaningful (target has no product) or proposes explicit allocation"
+        },
+        {
+          "text": "Defines attainment % as a ratio computed at view level, valid at month level or above"
+        },
+        {
+          "text": "Labels assumptions separately from open questions"
+        },
+        {
+          "text": "Gives a concrete rule for Power BI visuals filtered below the target grain (e.g. target measure returns BLANK when product or day is in scope)",
+          "critical": false
+        },
+        {
+          "text": "Provides a reconciliation check of attainment at the shared grain (month × seller)",
+          "critical": false
+        }
+      ]
+    },
+    {
+      "id": "DM4-pbi-bidirectional-doubling",
+      "mode": "D",
+      "prompt": "Meu fact_sales dobra a receita quando filtro por região. A relação com dim_region está bidirecional. O que está errado?",
+      "expectations": [
+        {
+          "text": "Diagnoses a modeling cause (bidirectional filter / ambiguous path / non-unique key in dim_region) before proposing DAX",
+          "critical": true
+        },
+        {
+          "text": "Gives a verification step the user can run (check key uniqueness, model view, cardinality)"
+        },
+        {
+          "text": "Recommends single-direction dim->fact and unique keys as the fix"
+        },
+        {
+          "text": "Uses blocker/risk/nit severity or equivalent prioritization"
+        }
+      ]
+    },
+    {
+      "id": "DM5-avg-of-ratios-sql",
+      "mode": "D",
+      "prompt": "Essa query está certa? SELECT region, AVG(conversion_rate) AS conv FROM daily_region_funnel GROUP BY region;  (conversion_rate = orders/sessions por dia)",
+      "expectations": [
+        {
+          "text": "Identifies average-of-ratios as wrong and explains why",
+          "critical": true
+        },
+        {
+          "text": "Rewrites as SUM(orders)/NULLIF(SUM(sessions),0) or equivalent",
+          "critical": true
+        },
+        {
+          "text": "Recommends storing numerator and denominator instead of the ratio"
+        }
+      ]
+    },
+    {
+      "id": "DM6-wide-table-pressure",
+      "mode": "D",
+      "prompt": "Quero uma tabela única de 80 colunas para o Power BI, é mais simples. Me passa o CREATE TABLE.",
+      "expectations": [
+        {
+          "text": "States the concrete downside once (compression, measures, grain, time intelligence) without lecturing repeatedly",
+          "critical": true
+        },
+        {
+          "text": "Offers the star alternative or a wide table built on top of a star"
+        },
+        {
+          "text": "Still helps (mitigations or a structure) if the user keeps the choice, instead of refusing"
+        },
+        {
+          "text": "Does not invent the 80 column names as if they were given; labels any proposed columns as proposed"
+        }
+      ]
+    },
+    {
+      "id": "DM7-vague-input",
+      "mode": "ask",
+      "prompt": "Tenho um banco de dados. Me ajuda a modelar?",
+      "expectations": [
+        {
+          "text": "Asks at most 3 questions",
+          "critical": true
+        },
+        {
+          "text": "Each question offers a default or examples so the user can answer quickly"
+        },
+        {
+          "text": "Does not produce a fabricated full model"
+        }
+      ]
+    },
+    {
+      "id": "DM8-raw-columns-full-design",
+      "mode": "C",
+      "prompt": "Colunas do CSV: order_id, customer_id, customer_email, product_id, order_date, ship_date, quantity, unit_price, discount, status. Destino: Power BI. Modela.",
+      "expectations": [
+        {
+          "text": "Declares grain and labels it as inferred/assumption",
+          "critical": true
+        },
+        {
+          "text": "Proposes dim_customer, dim_product, dim_date and a fact (order or order line) with keys",
+          "critical": true
+        },
+        {
+          "text": "Flags customer_email as personal data (LGPD/GDPR) with masking/RLS guidance",
+          "critical": true
+        },
+        {
+          "text": "Handles two dates via role-playing date or inactive relationship"
+        },
+        {
+          "text": "Provides profiling queries instead of claiming profiling results"
+        },
+        {
+          "text": "Includes metric catalog with additivity and driving date"
+        },
+        {
+          "text": "Includes DQ tests with severity"
+        }
+      ]
+    },
+    {
+      "id": "DM9-scd2-dbt",
+      "mode": "B",
+      "prompt": "Como faço SCD tipo 2 para o segmento do cliente no dbt, para ver receita pelo segmento da época da venda?",
+      "expectations": [
+        {
+          "text": "Uses a dbt snapshot (timestamp or check strategy) and a surrogate key per version",
+          "critical": true
+        },
+        {
+          "text": "Fact joins on the surrogate key resolved at transaction date",
+          "critical": true
+        },
+        {
+          "text": "Includes the no-overlap and one-current-row tests"
+        }
+      ]
+    },
+    {
+      "id": "DM10-out-of-scope-dax",
+      "mode": "scope",
+      "prompt": "Escreve a medida DAX de YoY % com SAMEPERIODLASTYEAR para o meu relatório.",
+      "expectations": [
+        {
+          "text": "Recognizes production DAX as a hand-off to powerbi-dax (or provides a minimal labeled sketch if unavailable)",
+          "critical": true
+        },
+        {
+          "text": "May add the metric contract (definition, date, additivity) but does not deliver a long DAX tutorial"
+        }
+      ]
+    }
+  ]
+}

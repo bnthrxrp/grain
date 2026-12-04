@@ -1,0 +1,22 @@
+[
+  {"query": "what's the grain of a table with order_id, line_number and order_total?", "should_trigger": true},
+  {"query": "meus totais dobram quando faço join de pedidos com pagamentos", "should_trigger": true},
+  {"query": "como modelar relação muitos-para-muitos entre pedidos e campanhas no Power BI", "should_trigger": true},
+  {"query": "desenha um star schema para um dashboard de vendas com clientes, produtos e calendário", "should_trigger": true},
+  {"query": "review my dbt marts layer and tests for this sales project", "should_trigger": true},
+  {"query": "preciso de um catálogo de métricas com aditividade para receita, ticket médio e clientes ativos", "should_trigger": true},
+  {"query": "SCD tipo 2 ou tipo 1 para o segmento do cliente?", "should_trigger": true},
+  {"query": "inventory balance by day and warehouse: how should the fact table look?", "should_trigger": true},
+  {"query": "isso deveria ser medida ou coluna calculada no modelo?", "should_trigger": true},
+  {"query": "metas mensais por vendedor vs vendas diárias, como relacionar no modelo", "should_trigger": true},
+  {"query": "escreve uma medida DAX de YoY com SAMEPERIODLASTYEAR", "should_trigger": false},
+  {"query": "qual gráfico usar para mostrar participação de mercado por marca?", "should_trigger": false},
+  {"query": "corrige esse código Power Query M que dá erro de tipo", "should_trigger": false},
+  {"query": "normaliza esse schema do meu app até a 3FN para PostgreSQL", "should_trigger": false},
+  {"query": "o que é MAT e PPP no PMB da IQVIA?", "should_trigger": false},
+  {"query": "otimiza essa query SQL que está lenta, só performance de índice", "should_trigger": false},
+  {"query": "monta uma macro VBA para formatar a planilha", "should_trigger": false},
+  {"query": "explica a diferença entre média e mediana", "should_trigger": false},
+  {"query": "faz um slide com os resultados do trimestre", "should_trigger": false},
+  {"query": "treina um modelo de churn com LightGBM", "should_trigger": false}
+]

@@ -1,0 +1,3 @@
+metric,definition,formula,base_fact,additivity,time_aggregation,driving_date,filters,depends_on,validation,owner
+Net Revenue,Invoiced sales net of discounts before refunds,SUM(gross_amount - discount_amount),fact_order_line,additive,sum,invoice_date,order_status <> 'cancelled',,Monthly total = ERP close report within tolerance,<owner>
+Average Order Value,Mean invoiced amount per order,[Net Revenue] / [Order Count],fact_order_line,non_additive,recompute,invoice_date,,Net Revenue;Order Count,Between historical p1 and p99,<owner>

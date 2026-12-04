@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "data-modeling/model_spec.schema.json",
+  "title": "Analytical model specification",
+  "description": "Machine-readable output of the data-modeling skill (mode C). Emitted as YAML after the human-readable sections when a downstream tool will consume the spec.",
+  "type": "object",
+  "required": ["spec_version", "objective", "pattern", "tables", "relationships", "metrics"],
+  "additionalProperties": false,
+  "properties": {
+    "spec_version": {"const": "1.0"},
+    "objective": {"type": "string", "minLength": 10},
+    "pattern": {"enum": ["star", "snowflake", "star_with_bridge", "periodic_snapshot", "accumulating_snapshot", "factless", "wide_serving_table", "mixed"]},
+    "consumer": {"type": "array", "items": {"enum": ["power_bi", "sql", "dbt", "excel", "tableau", "ml", "other"]}},
+    "sql_dialect": {"type": "string"},
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "grain", "key", "columns"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^(stg|int|dim|fact|bridge|mart|snap)_[a-z0-9_]+$"},
+          "type": {"enum": ["dimension", "fact", "bridge", "staging", "intermediate", "mart", "snapshot"]},
+          "fact_type": {"enum": ["transactional", "periodic_snapshot", "aggregated", "accumulating_snapshot", "factless"]},
+          "grain": {"type": "string", "description": "One row = ..."},
+          "grain_status": {"enum": ["given", "inferred", "assumed"]},
+          "key": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "scd_type": {"enum": [0, 1, 2, 3, 4, 6]},
+          "driving_date": {"type": "string"},
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "data_type"],
+              "additionalProperties": false,
+              "properties": {
+                "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                "data_type": {"type": "string"},
+                "role": {"enum": ["surrogate_key", "business_key", "foreign_key", "degenerate", "attribute", "measure", "date", "timestamp", "flag", "audit"]},
+                "additivity": {"enum": ["additive", "semi_additive", "non_additive"]},
+                "pii": {"type": "boolean"},
+                "description": {"type": "string"},
+                "source": {"type": "string", "description": "source_table.column or expression"}
+              }
+            }
+          }
+        },
+        "allOf": [
+          {"if": {"properties": {"type": {"const": "fact"}}}, "then": {"required": ["fact_type", "grain_status", "driving_date"]}}
+        ]
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from_table", "to_table", "keys", "cardinality"],
+        "additionalProperties": false,
+        "properties": {
+          "from_table": {"type": "string"},
+          "to_table": {"type": "string"},
+          "keys": {"type": "array", "items": {"type": "string"}},
+          "cardinality": {"enum": ["1:*", "1:1", "*:*"]},
+          "filter_direction": {"enum": ["single", "both"]},
+          "active": {"type": "boolean", "default": true},
+          "justification": {"type": "string"}
+        },
+        "allOf": [
+          {"if": {"anyOf": [{"properties": {"filter_direction": {"const": "both"}}, "required": ["filter_direction"]}, {"properties": {"cardinality": {"const": "*:*"}}}]}, "then": {"required": ["justification"]}}
+        ]
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "definition", "formula", "additivity", "driving_date"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "definition": {"type": "string"},
+          "formula": {"type": "string"},
+          "base_fact": {"type": "string"},
+          "additivity": {"enum": ["additive", "semi_additive", "non_additive"]},
+          "time_aggregation": {"enum": ["sum", "last_value", "first_value", "average", "recompute"], "description": "How the metric aggregates over time; required semantics for semi-additive metrics"},
+          "driving_date": {"type": "string"},
+          "filters": {"type": "array", "items": {"type": "string"}},
+          "depends_on": {"type": "array", "items": {"type": "string"}}
+        },
+        "allOf": [
+          {"if": {"properties": {"additivity": {"const": "semi_additive"}}}, "then": {"required": ["time_aggregation"]}}
+        ]
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "table", "severity", "logic"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "table": {"type": "string"},
+          "columns": {"type": "array", "items": {"type": "string"}},
+          "severity": {"enum": ["blocker", "risk", "nit"]},
+          "logic": {"type": "string"}
+        }
+      }
+    },
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  }
+}

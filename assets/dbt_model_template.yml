@@ -1,0 +1,28 @@
+# dbt model documentation + tests template. Use `tests:` instead of `data_tests:` on dbt < 1.8.
+version: 2
+models:
+  - name: fact_<process>
+    description: >
+      Grain: one row per <...>. Fact type: <transactional | aggregated | periodic_snapshot | accumulating_snapshot>.
+      Driving date: <date column>. Source: <stg/int models>.
+    config:
+      contract: {enforced: true}      # BI-facing marts: fail the build on column/type drift
+      materialized: table
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [<grain_col_1>, <grain_col_2>]
+    columns:
+      - name: <pk>
+        data_type: <type>
+        data_tests: [unique, not_null]
+      - name: <dim>_key
+        data_type: <type>
+        description: FK to dim_<dim>; -1 = unknown member
+        data_tests:
+          - relationships: {to: "ref('dim_<dim>')", field: <dim>_key}
+      - name: <measure>_amount
+        data_type: <numeric type>
+        description: <definition, currency, sign convention>
+      - name: <person_attribute>
+        data_type: <type>
+        meta: {pii: true}
